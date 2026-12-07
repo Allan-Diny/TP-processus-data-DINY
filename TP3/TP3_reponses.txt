@@ -1,0 +1,16 @@
+Réponses aux questions du tp3
+
+Question 1 :
+Sur le serveur, on veut que les tests tournent exactement avec les mêmes versions de paquets que celles qu'on a testées en local. Avec `--locked`, uv installe ce qui est écrit dans `uv.lock` et ne modifie rien. 
+Si le lock ne correspond plus à `pyproject.toml`, il s'arrête au lieu de le mettre à jour en silence. On voit donc tout de suite qu'un membre a oublié de commiter `uv.lock`, au lieu de tester sans s'en rendre compte un environnement 
+différent.
+
+
+Question 2 :
+Le notebook d'origine charge ses données avec des chemins absolus vers mon ordinateur (/home/allan/Documents/M2 SID/...). Sur la machine de GitHub, ces fichiers n'existent pas, donc l'exécution s'arrête dès la première lecture avec un FileNotFoundError. 
+De plus, le notebook n'avait aucun fichier de dépendances : pandas, numpy et matplotlib étaient juste installés à la main chez moi, donc les imports échouent sur une machine neuve.
+
+
+Question 3: 
+C'est la combinaison de la branche, de la pull request et du workflow `tests` qui a protégé `main`. L'erreur a été poussée sur la branche `try-max` et non directement sur `main`. Comme le workflow s'exécute automatiquement à chaque push et à 
+chaque pull request, GitHub a lancé les tests sans que j'aie besoin d'y penser. Le test a échoué et la pull request a affiché une croix rouge : on a vu le problème avant de fusionner, donc la mauvaise modification n'est jamais arrivée sur `main`.
