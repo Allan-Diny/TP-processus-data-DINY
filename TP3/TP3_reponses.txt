@@ -22,3 +22,8 @@ Relancer le pipeline sur des heures déjà connues ne crée donc pas de doublons
 On récupère 10 jours plutôt qu'un seul pour deux raisons. D'abord, les données récentes changent après leur publication. Les valeurs « temps réel » de l'ODRÉ sont ensuite corrigées en « consolidées », et la météo des dernières heures peut être manquante (NaN) au moment du premier passage. 
 Relire plusieurs jours permet de récupérer ces versions corrigées. Ensuite, si une exécution échoue (API en panne) ou n'a pas lieu, les jours manqués sont rattrapés au passage suivant. Avec un seul jour, il resterait des trous dans la table.
 
+
+Question 5:
+Si le workflow faisait un commit tous les jours même sans changement, l'historique Git serait rempli de commits « Refresh data » qui ne contiennent rien. On ne pourrait plus voir quand les données ont vraiment changé. Avec la condition git diff --cached --quiet, un commit veut dire 
+qu'il y a eu de nouvelles données, donc l'historique sert de journal des mises à jour. Par exemple, si les commits s'arrêtent pendant plusieurs jours, on voit tout de suite que la source ne publie plus rien. Ça évite aussi d'avoir à faire un git pull tous les matins pour rien avant de 
+pouvoir pousser son propre travail.
