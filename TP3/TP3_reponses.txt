@@ -14,3 +14,11 @@ De plus, le notebook n'avait aucun fichier de dépendances : pandas, numpy et ma
 Question 3: 
 C'est la combinaison de la branche, de la pull request et du workflow `tests` qui a protégé `main`. L'erreur a été poussée sur la branche `try-max` et non directement sur `main`. Comme le workflow s'exécute automatiquement à chaque push et à 
 chaque pull request, GitHub a lancé les tests sans que j'aie besoin d'y penser. Le test a échoué et la pull request a affiché une croix rouge : on a vu le problème avant de fusionner, donc la mauvaise modification n'est jamais arrivée sur `main`.
+
+
+Question 4: 
+C'est l'idempotence du pipeline, mise en place au TP2 avec l'exercice B. La fonction merge_with_existing fusionne les nouvelles lignes avec la table déjà enregistrée. Quand une heure est déjà présente, elle garde la nouvelle ligne au lieu de la dupliquer. 
+Relancer le pipeline sur des heures déjà connues ne crée donc pas de doublons : la table reste la même, ou elle est simplement mise à jour. En plus, le schéma pandera vérifie que les timestamps sont uniques, donc un doublon ferait échouer l'exécution au lieu d'être enregistré.
+On récupère 10 jours plutôt qu'un seul pour deux raisons. D'abord, les données récentes changent après leur publication. Les valeurs « temps réel » de l'ODRÉ sont ensuite corrigées en « consolidées », et la météo des dernières heures peut être manquante (NaN) au moment du premier passage. 
+Relire plusieurs jours permet de récupérer ces versions corrigées. Ensuite, si une exécution échoue (API en panne) ou n'a pas lieu, les jours manqués sont rattrapés au passage suivant. Avec un seul jour, il resterait des trous dans la table.
+
