@@ -32,3 +32,5 @@ jobs:
       
       - name: A step that needs the key
         run: echo $DEMO_API_KEY
+        env:
+          DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
