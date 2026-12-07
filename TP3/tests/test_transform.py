@@ -1,6 +1,6 @@
 import pandas as pd
 
-from energy_pipeline.transform import clean_consumption
+from energy_pipeline.transform import clean_consumption, clean_weather
 
 
 def raw_consumption(rows):
@@ -49,3 +49,20 @@ def test_clean_consumption_dst_day_has_24_hours():
     result = clean_consumption(raw)
     assert len(raw) == 48
     assert result["timestamp"].nunique() == 24
+
+
+def test_clean_weather_drops_negative_wind_speed():
+    raw = pd.DataFrame(
+        {
+            "time": ["2024-11-01T00:00", "2024-11-01T01:00", "2024-11-01T02:00"],
+            "temperature_2m": [14.9, 14.4, 14.1],
+            "wind_speed_10m": [11.0, -3.0, 0.0],
+            "relative_humidity_2m": [62, 64, 65],
+        }
+    )
+
+    cleaned = clean_weather(raw)
+
+    assert len(cleaned) == 2
+    assert (cleaned["wind_kmh"] >= 0).all()
+    assert pd.Timestamp("2024-11-01T01:00", tz="UTC") not in set(cleaned["timestamp"])
