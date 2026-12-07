@@ -1,5 +1,7 @@
 # energy-pipeline
 
+![tests](https://github.com/Allan-Diny/TP-processus-data-DINY/actions/workflows/tests.yml/badge.svg)
+
 Ce projet nettoie la consommation électrique de la région Provence-Alpes-Côte d'Azur et la météo de Marseille, puis les assemble dans une table horaire unique, prête pour l'analyse.
 
 # Participants
