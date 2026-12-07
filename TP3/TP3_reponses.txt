@@ -34,3 +34,9 @@ Question 6:
 Git garde une copie complète de chaque version d'un fichier binaire comme un parquet. Avec des données volumineuses qui changent souvent, le dépôt grossit à chaque mise à jour et devient lourd et lent à cloner, et GitHub refuse les fichiers de plus de 100 Mo. Les nombreux commits automatiques 
 encombrent aussi l'historique du code et provoquent des push refusés pour l'équipe. Dans ce cas, on utilise DVC : Git ne stocke qu'un petit fichier pointeur (data.parquet.dvc), et les données sont rangées dans un stockage séparé, avec dvc push et dvc pull. On garde quand même les versions des données 
 liées aux commits du code.
+
+
+
+Question 7 :
+Supprimer le fichier dans le commit suivant ne fait pas disparaître la clé : Git garde tout l'historique. N'importe qui peut revenir au commit précédent et lire la clé. Si le dépôt est public, des robots scannent GitHub en permanence et peuvent l'avoir récupérée en quelques minutes. La seule vraie solution 
+est de révoquer la clé auprès du service qui l'a fournie et d'en générer une nouvelle, puis de mettre cette nouvelle clé dans le .env et dans les secrets GitHub, jamais dans un fichier suivi par Git.
