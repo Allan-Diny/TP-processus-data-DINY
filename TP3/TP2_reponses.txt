@@ -1,0 +1,47 @@
+Réponses aux Questions du TP2: 
+
+Question 1 : 
+On retrouve trois valeurs dans la colonne nature
+- Données temps réel  (elles sont publiées quasiment en direct, à partir des télémesures du réseau )
+- Données consolidées ( elles sont recalculées à partir des comptages des compteurs. Elles prennent la place des données temps réel environ un mois après)
+- Données déifinitves ( c'est la version finale et validée. Elles remplacent les consolidées vers le milieu de l'année suivante, et sont diffusées dans un jeu de données distinct )
+
+La plus fiable pour un rapport sont les données définitives, puisqu'elles ont entièrement vérifiées et ne bougeront plus.
+
+
+Question 2 : 
+L'archive d'Open-Meteo ne contient pas des relevés bruts, mais des réanalyses (ERA5) recalculées à partir de toutes les observations. Ce calcul prend quelques jours, 
+environ 5 pour ERA5. Comme on demande les données jusqu'à aujourd'hui, l'API renvoie des lignes pour les dernières heures, mais elles sont encore vides : null dans la réponse, 
+NaN dans pandas. Ces valeurs ne sont pas manquantes pour de bon, elles n'ont simplement pas encore été calculées.
+
+
+Question 3 : 
+Plage trop étroite (par exemple 2613–7685, exactement le min et le max observés) : des valeurs réelles mais exceptionnelles seraient rejetées. Une vague de froid, une canicule ou un nouveau 
+record de consommation suffiraient à arrêter le pipeline alors que les données sont justes : ce sont de fausses alertes. À force, on finit par ignorer ou désactiver la validation.
+
+Plage trop large (par exemple 0–1 000 000) : de vraies erreurs passeraient sans être détectées, comme une valeur à 0 due à une donnée partielle, une erreur d'unité (des kW à la place des MW, 
+soit 1000 fois trop) ou des chiffres de la France entière à la place de ceux de la région. La validation ne protège alors plus de rien.
+
+
+Question 4 :
+Avec `strict=True`, le tableau doit contenir exactement les colonnes décrites dans le schéma. Si l'API ajoute ou renomme une colonne, la validation échoue immédiatement et rien n'est enregistré. 
+On est ainsi prévenu du changement, au lieu de travailler sans le savoir avec une colonne manquante, mal nommée ou inconnue.
+
+
+Question 5:
+Un CSV ne stocke que du texte : quand on le relit, pandas doit deviner les types de chaque colonne. Au TP1, la colonne timestamp revenait donc en simple chaîne de caractères (object) et perdait son fuseau horaire UTC. 
+Il fallait la reconvertir à chaque lecture avec pd.to_datetime.
+
+Parquet, lui, enregistre le type de chaque colonne avec les données. Avec .dtypes, on retrouve timestamp en datetime64[UTC], fuseau compris, et les mesures en float64, sans aucune conversion à refaire.
+
+
+Question 6  :
+Par exemple, si l'étape d'ingestion récupère environ 18 000 lignes de météo mais que l'étape de transformation n'en sort que quelques centaines, on voit tout de suite qu'il y a un problème. Ça veut sûrement dire que la jointure 
+entre la consommation et la météo n'a pas marché, par exemple parce que les timestamps ne sont pas dans le même fuseau horaire et ne correspondent donc pas. Rien qu'en comparant le nombre de lignes à chaque étape dans les logs, 
+on peut repérer cette erreur sans ouvrir les données.
+
+
+Question 7: 
+On garde la nouvelle ligne parce que les données d'une même heure peuvent être corrigées avec le temps. D'après la colonne `nature`, une valeur est d'abord publiée en « temps réel », c'est-à-dire de manière provisoire, puis remplacée 
+par une valeur « consolidée » environ un mois plus tard, et enfin par une valeur « définitive » l'année suivante. La donnée la plus récente est donc la plus fiable. Si on gardait l'ancienne ligne, le fichier resterait bloqué sur des valeurs 
+provisoires, même après la publication des valeurs corrigées.
