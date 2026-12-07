@@ -10,3 +10,7 @@ Question 2 :
 Le notebook d'origine charge ses données avec des chemins absolus vers mon ordinateur (/home/allan/Documents/M2 SID/...). Sur la machine de GitHub, ces fichiers n'existent pas, donc l'exécution s'arrête dès la première lecture avec un FileNotFoundError. 
 De plus, le notebook n'avait aucun fichier de dépendances : pandas, numpy et matplotlib étaient juste installés à la main chez moi, donc les imports échouent sur une machine neuve.
 
+
+Question 3: 
+C'est la combinaison de la branche, de la pull request et du workflow `tests` qui a protégé `main`. L'erreur a été poussée sur la branche `try-max` et non directement sur `main`. Comme le workflow s'exécute automatiquement à chaque push et à 
+chaque pull request, GitHub a lancé les tests sans que j'aie besoin d'y penser. Le test a échoué et la pull request a affiché une croix rouge : on a vu le problème avant de fusionner, donc la mauvaise modification n'est jamais arrivée sur `main`.
