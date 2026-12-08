@@ -1,9 +1,10 @@
+import math
 from datetime import date
 
 import pandas as pd
 import pytest
 
-from energy_pipeline.kpis import daily_summary, thermosensitivity
+from energy_pipeline.kpis import daily_summary, thermosensitivity, weekend_ratio
 
 
 def hourly_day(day: str, consumption: list[float], temperature: float = 10.0) -> pd.DataFrame:
@@ -59,3 +60,20 @@ def test_thermosensitivity_uses_cold_days_only():
         }
     )
     assert thermosensitivity(daily) == pytest.approx(100.0)
+
+
+def test_weekend_ratio():
+    daily = pd.DataFrame(
+        {
+            "date": pd.date_range("2025-01-13", periods=7, freq="D").date,
+            "mean_mw": [5000.0] * 5 + [4000.0] * 2,
+        }
+    )
+    assert weekend_ratio(daily) == pytest.approx(0.8)
+
+
+def test_weekend_ratio_without_weekend_is_nan():
+    daily = pd.DataFrame(
+        {"date": pd.date_range("2025-01-13", periods=5, freq="D").date, "mean_mw": [5000.0] * 5}
+    )
+    assert math.isnan(weekend_ratio(daily))
