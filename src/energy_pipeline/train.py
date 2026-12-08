@@ -10,16 +10,17 @@ import argparse
 import logging
 from itertools import combinations
 
+import matplotlib.pyplot as plt
 import mlflow
 import numpy as np
 import pandas as pd
 from mlflow.models import infer_signature
 from sklearn.cluster import KMeans
 from sklearn.dummy import DummyClassifier
-from sklearn.neighbors import KNeighborsClassifier
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
+    ConfusionMatrixDisplay,
     adjusted_rand_score,
     davies_bouldin_score,
     f1_score,
@@ -28,15 +29,13 @@ from sklearn.metrics import (
     roc_auc_score,
     silhouette_score,
 )
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from energy_pipeline import features, kpis
 from energy_pipeline.config import PROJECT_ROOT, load_config
 from energy_pipeline.pipeline import OUTPUT_NAME
-
-
-
 
 logger = logging.getLogger("energy_pipeline")
 
@@ -113,9 +112,17 @@ def run_classification(hourly: pd.DataFrame, experiment: str = "high-demand-day"
                     [("scale", StandardScaler()), ("model", estimator_class(**params))]
                 )
                 model.fit(x_train, y_train)
-                metrics = classification_metrics(
-                    y_test, model.predict(x_test), model.predict_proba(x_test)[:, 1]
+                y_pred = model.predict(x_test)
+                metrics = classification_metrics(y_test, y_pred, model.predict_proba(x_test)[:, 1])
+
+                # Confusion matrix on the test period, saved as a picture in the run
+                display = ConfusionMatrixDisplay.from_predictions(
+                    y_test, y_pred, display_labels=["normal", "high demand"]
                 )
+                display.ax_.set_title(f"{name} {params}", fontsize=8)
+                mlflow.log_figure(display.figure_, "confusion_matrix.png")
+                plt.close(display.figure_)
+
                 mlflow.log_params({"model": name, **params})
                 mlflow.log_params(
                     {
