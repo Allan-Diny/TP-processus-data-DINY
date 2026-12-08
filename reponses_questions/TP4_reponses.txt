@@ -37,3 +37,24 @@ Ce qui fuit, c'est l'information sur les consommations de la période de test (l
 elles-mêmes. Le modèle serait évalué sur un seuil qui « connaît » déjà le futur, ce qui est impossible en utilisation réelle, puisqu'on fixe le seuil avant de connaître les consommations à venir. L'évaluation ne refléterait donc plus la situation réelle.
 
 
+Question 7: 
+La baseline n'utilise aucune variable : elle prédit toujours la classe majoritaire, « jour normal ». Sur la période de test (2025-12-07 → 2026-12-06), elle ne détecte donc aucun jour au-dessus du seuil de 5230 MW, d'où f1 = precision = recall = 0. 
+Comme elle donne le même score à tous les jours, elle ne sait pas les classer, d'où roc_auc = 0,5, comme le hasard.
+On l'enregistre quand même parce qu'elle sert de point de référence : c'est le score qu'on obtient sans rien apprendre. Les autres modèles n'ont de valeur que s'ils font nettement mieux qu'elle. Si un modèle obtenait un score proche de celui de la baseline, 
+cela montrerait qu'il n'a rien appris, ou qu'il y a un problème dans les données. Comme elle est dans MLflow avec les mêmes paramètres (seuil, mêmes périodes d'entraînement et de test), la comparaison avec les autres runs est directe.
+
+
+
+Question 8:
+La variable qui pèse le plus est très probablement mean_mw_lag1, la consommation de la veille, suivie de mean_temperature_c. La consommation change lentement d'un jour à l'autre : si hier était au-dessus de 5230 MW, aujourd'hui le sera presque sûrement aussi. 
+En plus, la température du jour est la température observée, donc une prévision météo parfaite.
+Le problème est donc facile : le modèle recopie surtout la veille. L'AUC de 0,99 ne prouve pas qu'il a appris quelque chose d'utile. Un simple « demain = aujourd'hui » ferait presque aussi bien, et le modèle se trompe surtout aux changements, c'est-à-dire les 
+jours qui comptent vraiment. Une question plus difficile et plus utile serait de prévoir plusieurs jours à l'avance, par exemple à J+7 sans la consommation des derniers jours, ou de prévoir les jours de bascule, ceux où un jour normal devient un jour de forte demande. 
+C'est ce dont un gestionnaire du réseau a besoin pour anticiper.
+
+
+
+Question 9 : 
+La table grossit chaque jour, et time_split prend toujours les 365 derniers jours comme période de test. Dans trois mois, relancer le code donnera donc d'autres périodes d'entraînement et de test, et un autre seuil. Ces paramètres indiquent sur quelles données exactes chaque 
+run a été entraîné et évalué. On peut ainsi reproduire un résultat, comparer des runs sur la même base et savoir si une baisse de performance vient du modèle ou des données.
+
