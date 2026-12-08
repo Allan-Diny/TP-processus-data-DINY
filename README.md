@@ -8,7 +8,8 @@ Ce projet nettoie la consommation électrique de la région Provence-Alpes-Côte
  - Allan DINY ( M2 SID )
 
 # Réponses aux questions 
-Les réponses aux questions se trouvent dans le fichier : [TP3_reponses.txt](TP3_reponses.txt). 
+Les réponses aux questions du TP4 se trouvent dans : [TP4_reponses.txt](reponses_questions/TP4_reponses.txt).
+
 
 # Données 
 Les deux fichiers sources sont dans **data/frozen/**.
