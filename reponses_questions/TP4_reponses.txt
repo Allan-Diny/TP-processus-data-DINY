@@ -58,3 +58,8 @@ Question 9 :
 La table grossit chaque jour, et time_split prend toujours les 365 derniers jours comme période de test. Dans trois mois, relancer le code donnera donc d'autres périodes d'entraînement et de test, et un autre seuil. Ces paramètres indiquent sur quelles données exactes chaque 
 run a été entraîné et évalué. On peut ainsi reproduire un résultat, comparer des runs sur la même base et savoir si une baisse de performance vient du modèle ou des données.
 
+
+
+Exercice D: 
+J'ai ajouté comme 5e famille de modèes, KNeighborsClassifier, avec deux jeux de paramètres (n_neighbors = 5 et n_neighbors = 15) Le KNN fait moins bien que les autres modèles : F1 = 0,738 avec 5 voisins et F1 = 0,435 avec 15 voisins, alors que le meilleur modèle atteint 0,871. 
+Avec 15 voisins, les jours de forte demande (environ 15 % des jours) sont rarement majoritaires parmi les voisins, donc le modèle les rate presque tous, même si son AUC reste correcte (0,962).

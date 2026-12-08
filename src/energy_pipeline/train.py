@@ -16,6 +16,7 @@ import pandas as pd
 from mlflow.models import infer_signature
 from sklearn.cluster import KMeans
 from sklearn.dummy import DummyClassifier
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -34,6 +35,9 @@ from energy_pipeline import features, kpis
 from energy_pipeline.config import PROJECT_ROOT, load_config
 from energy_pipeline.pipeline import OUTPUT_NAME
 
+
+
+
 logger = logging.getLogger("energy_pipeline")
 
 TRACKING_URI = f"sqlite:///{(PROJECT_ROOT / 'mlflow.db').as_posix()}"
@@ -42,7 +46,12 @@ CLUSTERING_NAME = "daily-profile-clusters"
 RANDOM_STATE = 42
 # MLflow saves scikit-learn models in a format that refuses to load unknown object types.
 # Tree-based models contain this one; we list it because we created these files ourselves.
-TRUSTED_TYPES = ["sklearn.tree._tree.Tree"]
+TRUSTED_TYPES = [
+    "sklearn.tree._tree.Tree",
+    "sklearn.neighbors._kd_tree.KDTree",
+    "sklearn.neighbors._ball_tree.BallTree",
+    "sklearn.metrics._dist_metrics.EuclideanDistance64",
+]
 
 # name -> (estimator class, list of parameter sets to try)
 CLASSIFIER_GRID = {
@@ -61,6 +70,10 @@ CLASSIFIER_GRID = {
             {"n_estimators": 100, "learning_rate": 0.1, "random_state": RANDOM_STATE},
             {"n_estimators": 300, "learning_rate": 0.05, "random_state": RANDOM_STATE},
         ],
+    ),
+    "knn": (
+        KNeighborsClassifier,
+        [{"n_neighbors": 5}, {"n_neighbors": 15}],
     ),
 }
 CLUSTER_COUNTS = [2, 3, 4, 5, 6]
