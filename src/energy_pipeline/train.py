@@ -29,6 +29,7 @@ from sklearn.metrics import (
     roc_auc_score,
     silhouette_score,
 )
+from sklearn.mixture import GaussianMixture
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -39,7 +40,6 @@ from energy_pipeline.pipeline import OUTPUT_NAME
 
 logger = logging.getLogger("energy_pipeline")
 
-from sklearn.mixture import GaussianMixture
 
 TRACKING_URI = f"sqlite:///{(PROJECT_ROOT / 'mlflow.db').as_posix()}"
 CLASSIFIER_NAME = "high-demand-classifier"

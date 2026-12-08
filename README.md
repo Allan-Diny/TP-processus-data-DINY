@@ -4,12 +4,14 @@
 
 Ce projet nettoie la consommation électrique de la région Provence-Alpes-Côte d'Azur et la météo de Marseille, puis les assemble dans une table horaire unique, prête pour l'analyse.
 
-# Participants
- - Allan DINY ( M2 SID )
+# Réponses aux questions
 
-# Réponses aux questions 
-Les réponses aux questions du TP4 se trouvent dans : [TP4_reponses.txt](reponses_questions/TP4_reponses.txt).
+Les réponses aux questions de chaque TP se trouvent dans le dossier `reponses_questions/` :
 
+- TP1 : [TP1_Reponses.txt](reponses_questions/TP1_Reponses.txt)
+- TP2 : [TP2_reponses.txt](reponses_questions/TP2_reponses.txt)
+- TP3 : [TP3_reponses.txt](reponses_questions/TP3_reponses.txt)
+- TP4 : [TP4_reponses.txt](reponses_questions/TP4_reponses.txt)
 
 # Données 
 Les deux fichiers sources sont dans **data/frozen/**.

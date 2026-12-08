@@ -13,7 +13,7 @@ from energy_pipeline import features
 from energy_pipeline.config import PROJECT_ROOT
 from energy_pipeline.train import CLUSTERING_NAME, TRACKING_URI, load_hourly
 
-OUTPUT_DIR = PROJECT_ROOT / "rapports"
+OUTPUT_DIR = PROJECT_ROOT / "reports"
 
 
 def main() -> None:
