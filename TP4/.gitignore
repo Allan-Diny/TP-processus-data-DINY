@@ -17,7 +17,7 @@ notebooks/*.csv
 data/raw/
 data/processed/*
 # ...sauf la table horaire, que le workflow planifié rafraîchit et commite
-(TP3)
+(TP4)
 !data/processed/energy_hourly.parquet
 
 # Editors and operating systems

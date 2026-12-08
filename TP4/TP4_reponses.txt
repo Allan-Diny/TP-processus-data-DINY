@@ -1,0 +1,21 @@
+Réponses aux questions du TP4
+
+Question 1: 
+
+En juillet, Paris est à UTC+2, donc le jour UTC se termine à 02:00, heure locale. Calculer l'heure du pic sur des jours UTC la décalerait de 2 h en été et de 1 h en hiver. 
+Le pic de 19:00 apparaîtrait ainsi à 17 h ou 18 h, et on croirait à une variation saisonnière qui n'est qu'un effet du changement d'heure. En plus, les heures entre minuit et 
+2 h seraient rattachées à la veille, ce qui fausse le jour calendaire, notamment la distinction semaine/week-end.
+
+
+Question 2 :
+
+Sur un jour incomplet, energy_gwh est le plus faussé, parce que c'est une somme (sum() / 1000) : chaque heure manquante en retire une part. Le peak_mw (et peak_hour) peut aussi être faux 
+si le pic du soir fait partie des heures manquantes. À l'inverse, renewable_share bouge très peu : c'est un rapport entre deux sommes sur les mêmes heures, donc les heures manquantes disparaissent 
+à la fois du numérateur et du dénominateur. mean_mw et mean_temperature_c restent aussi assez stables, sauf si les trous tombent toujours au même moment de la journée.
+
+
+Question 3:
+L'électricité circule sur le réseau national : la région PACA importe une grande partie de son électricité (notamment le nucléaire de la vallée du Rhône) et peut exporter une partie de sa production renouvelable. 
+Le rapport « production renouvelable régionale / consommation régionale » ne dit donc pas d'où vient l'électricité réellement consommée dans la région. Il peut même dépasser 100 % une heure ensoleillée sans que la région 
+consomme uniquement du renouvelable. De plus, RENEWABLE_COLUMNS ne compte que le solaire, l'éolien et l'hydraulique, et laisse de côté les bioénergies.
+L'avertissement doit apparaître dans le dashboard, à côté de l'indicateur : dans son libellé (par exemple « Production renouvelable régionale / consommation ») ou dans une info-bulle ou une note juste en dessous.
