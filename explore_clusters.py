@@ -34,13 +34,11 @@ def main() -> None:
     k = labels.nunique()
     print(f"k = {k}, {len(labels)} days\n")
 
-
     print("Days per cluster:")
     print(labels.value_counts().sort_index().to_string(), "\n")
 
     print("Cluster x month (number of days):")
     print(pd.crosstab(labels, labels.index.month, colnames=["month"]).to_string(), "\n")
-
 
     day_type = pd.Series(labels.index.dayofweek >= 5, index=labels.index, name="day_type").map(
         {False: "weekday", True: "weekend"}

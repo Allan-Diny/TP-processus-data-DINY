@@ -39,6 +39,8 @@ from energy_pipeline.pipeline import OUTPUT_NAME
 
 logger = logging.getLogger("energy_pipeline")
 
+from sklearn.mixture import GaussianMixture
+
 TRACKING_URI = f"sqlite:///{(PROJECT_ROOT / 'mlflow.db').as_posix()}"
 CLASSIFIER_NAME = "high-demand-classifier"
 CLUSTERING_NAME = "daily-profile-clusters"
@@ -77,6 +79,12 @@ CLASSIFIER_GRID = {
 }
 CLUSTER_COUNTS = [2, 3, 4, 5, 6]
 STABILITY_SEEDS = [0, 1, 2, 3, 4]
+CLUSTERING_ALGORITHMS = {
+    "kmeans": lambda k, seed: KMeans(n_clusters=k, n_init=10, random_state=seed),
+    "gaussian_mixture": lambda k, seed: GaussianMixture(
+        n_components=k, covariance_type="diag", n_init=3, random_state=seed
+    ),
+}
 
 
 def load_hourly() -> pd.DataFrame:
