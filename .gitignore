@@ -17,7 +17,6 @@ notebooks/*.csv
 data/raw/
 data/processed/*
 # ...sauf la table horaire, que le workflow planifié rafraîchit et commite
-(TP3)
 !data/processed/energy_hourly.parquet
 
 # Editors and operating systems
@@ -25,3 +24,9 @@ data/processed/*
 .idea/
 .DS_Store
 Thumbs.db
+
+
+# MLflow (local tracking database and saved models)
+mlflow.db
+mlruns/
+mlartifacts/

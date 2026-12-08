@@ -1,0 +1,85 @@
+Réponses aux questions du TP4
+
+Question 1: 
+En juillet, Paris est à UTC+2, donc le jour UTC se termine à 02:00, heure locale. Calculer l'heure du pic sur des jours UTC la décalerait de 2 h en été et de 1 h en hiver. 
+Le pic de 19:00 apparaîtrait ainsi à 17 h ou 18 h, et on croirait à une variation saisonnière qui n'est qu'un effet du changement d'heure. En plus, les heures entre minuit et 
+2 h seraient rattachées à la veille, ce qui fausse le jour calendaire, notamment la distinction semaine/week-end.
+
+
+Question 2 :
+Sur un jour incomplet, energy_gwh est le plus faussé, parce que c'est une somme (sum() / 1000) : chaque heure manquante en retire une part. Le peak_mw (et peak_hour) peut aussi être faux 
+si le pic du soir fait partie des heures manquantes. À l'inverse, renewable_share bouge très peu : c'est un rapport entre deux sommes sur les mêmes heures, donc les heures manquantes disparaissent 
+à la fois du numérateur et du dénominateur. mean_mw et mean_temperature_c restent aussi assez stables, sauf si les trous tombent toujours au même moment de la journée.
+
+
+Question 3:
+L'électricité circule sur le réseau national : la région PACA importe une grande partie de son électricité (notamment le nucléaire de la vallée du Rhône) et peut exporter une partie de sa production renouvelable. 
+Le rapport « production renouvelable régionale / consommation régionale » ne dit donc pas d'où vient l'électricité réellement consommée dans la région. Il peut même dépasser 100 % une heure ensoleillée sans que la région 
+consomme uniquement du renouvelable. De plus, RENEWABLE_COLUMNS ne compte que le solaire, l'éolien et l'hydraulique, et laisse de côté les bioénergies.
+L'avertissement doit apparaître dans le dashboard, à côté de l'indicateur : dans son libellé (par exemple « Production renouvelable régionale / consommation ») ou dans une info-bulle ou une note juste en dessous.
+
+
+Question 4: 
+La cible est calculée à partir de mean_mw du jour (un jour est « high-demand » si mean_mw > seuil). Si cette variable est une entrée, le modèle n'a qu'à la comparer au seuil : il est donc parfait. Mais il est inutile, 
+parce que mean_mw du jour n'est connue qu'en fin de journée, alors qu'on doit prédire le matin. On ne l'a jamais au moment de la prédiction.
+Cette erreur s'appelle une fuite de données (data leakage), et plus précisément une fuite de la cible (target leakage).
+
+
+Question 5 : 
+Les jours qui se suivent se ressemblent beaucoup : pendant une même vague de froid, la température et la consommation sont presque identiques d'un jour à l'autre. Avec un découpage aléatoire, le modèle s'entraîne sur le lundi 
+et le mercredi d'une semaine froide, puis il est testé sur le mardi. Il lui suffit de reconnaître une situation qu'il a déjà vue, au lieu de prédire un jour vraiment nouveau. En plus, mean_mw_lag1 d'un jour de test est souvent 
+la consommation d'un jour du jeu d'entraînement.
+Le score obtenu est donc trop optimiste. En utilisation réelle, on prédit toujours l'avenir, avec des jours et des conditions que le modèle n'a jamais vus. Tester sur la dernière année, sans mélanger, reproduit cette situation.
+
+
+Question 6 :
+Ce qui fuit, c'est l'information sur les consommations de la période de test (leur niveau et leur distribution). S'il était calculé sur toutes les données, les jours de test participeraient à la définition de la cible, donc aux étiquettes d'entraînement 
+elles-mêmes. Le modèle serait évalué sur un seuil qui « connaît » déjà le futur, ce qui est impossible en utilisation réelle, puisqu'on fixe le seuil avant de connaître les consommations à venir. L'évaluation ne refléterait donc plus la situation réelle.
+
+
+Question 7: 
+La baseline n'utilise aucune variable : elle prédit toujours la classe majoritaire, « jour normal ». Sur la période de test (2025-12-07 → 2026-12-06), elle ne détecte donc aucun jour au-dessus du seuil de 5230 MW, d'où f1 = precision = recall = 0. 
+Comme elle donne le même score à tous les jours, elle ne sait pas les classer, d'où roc_auc = 0,5, comme le hasard.
+On l'enregistre quand même parce qu'elle sert de point de référence : c'est le score qu'on obtient sans rien apprendre. Les autres modèles n'ont de valeur que s'ils font nettement mieux qu'elle. Si un modèle obtenait un score proche de celui de la baseline, 
+cela montrerait qu'il n'a rien appris, ou qu'il y a un problème dans les données. Comme elle est dans MLflow avec les mêmes paramètres (seuil, mêmes périodes d'entraînement et de test), la comparaison avec les autres runs est directe.
+
+
+
+Question 8:
+La variable qui pèse le plus est très probablement mean_mw_lag1, la consommation de la veille, suivie de mean_temperature_c. La consommation change lentement d'un jour à l'autre : si hier était au-dessus de 5230 MW, aujourd'hui le sera presque sûrement aussi. 
+En plus, la température du jour est la température observée, donc une prévision météo parfaite.
+Le problème est donc facile : le modèle recopie surtout la veille. L'AUC de 0,99 ne prouve pas qu'il a appris quelque chose d'utile. Un simple « demain = aujourd'hui » ferait presque aussi bien, et le modèle se trompe surtout aux changements, c'est-à-dire les 
+jours qui comptent vraiment. Une question plus difficile et plus utile serait de prévoir plusieurs jours à l'avance, par exemple à J+7 sans la consommation des derniers jours, ou de prévoir les jours de bascule, ceux où un jour normal devient un jour de forte demande. 
+C'est ce dont un gestionnaire du réseau a besoin pour anticiper.
+
+
+
+Question 9 : 
+La table grossit chaque jour, et time_split prend toujours les 365 derniers jours comme période de test. Dans trois mois, relancer le code donnera donc d'autres périodes d'entraînement et de test, et un autre seuil. Ces paramètres indiquent sur quelles données exactes chaque 
+run a été entraîné et évalué. On peut ainsi reproduire un résultat, comparer des runs sur la même base et savoir si une baisse de performance vient du modèle ou des données.
+
+
+
+Exercice D: 
+J'ai ajouté comme 5e famille de modèes, KNeighborsClassifier, avec deux jeux de paramètres (n_neighbors = 5 et n_neighbors = 15) Le KNN fait moins bien que les autres modèles : F1 = 0,738 avec 5 voisins et F1 = 0,435 avec 15 voisins, alors que le meilleur modèle atteint 0,871. 
+Avec 15 voisins, les jours de forte demande (environ 15 % des jours) sont rarement majoritaires parmi les voisins, donc le modèle les rate presque tous, même si son AUC reste correcte (0,962).
+
+
+Question 10 : 
+-silhouette mesure si chaque jour est plus proche des jours de son groupe que de ceux du groupe voisin. Elle doit être haute. Ici, la meilleure est 0,408 pour k = 2.
+-davies_bouldin compare la dispersion des groupes à la distance qui les sépare. Il doit être bas. Le meilleur est 0,937, aussi pour k = 2.
+-stability_ari mesure si on retrouve les mêmes groupes en relançant l'algorithme avec d'autres points de départ. Elle doit être proche de 1. Ici, elle va de 0,934 à 0,998, donc tous les k sont stables.
+-smallest_cluster_days est la taille du plus petit groupe. Elle doit être assez grande pour qu'un groupe représente un vrai type de journée. Ici, le plus petit fait 91 jours, donc aucun groupe n'est minuscule.
+
+
+
+Question 11:
+Une stabilité de 0,4 signifie qu'en relançant l'algorithme, les jours changent de groupe. Les groupes dépendent du hasard du point de départ, et non d'une vraie structure dans les données. Une bonne silhouette serait alors un coup de chance. 
+Quelqu'un qui refait le calcul obtiendrait d'autres groupes, donc d'autres conclusions : le résultat n'est pas reproductible et ne peut pas être présenté dans un rapport. Dans notre cas, tous les k ont une stabilité d'au moins 0,93, 
+donc ce problème ne se pose pas.
+
+
+Question 12:
+Non. Ici, tous les runs passent les filtres de stabilité et de taille minimale, et k = 2 gagne parce qu'il a la meilleure silhouette (0,408). Mais deux groupes, c'est sans doute une séparation très grossière, par exemple semaine contre week-end, 
+ou hiver contre été. k = 4 a un score un peu plus bas (0,322) mais reste stable (0,972), et il peut faire apparaître des types de journées plus utiles. Le score sert à écarter les mauvais choix, mais il ne dit pas quel découpage est le plus utile. 
+La décision finale revient à l'utilisateur métier, ici un opérateur du réseau électrique, avec le data scientist, en regardant si les groupes ont un sens.

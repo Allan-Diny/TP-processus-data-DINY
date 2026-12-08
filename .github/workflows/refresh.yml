@@ -12,9 +12,6 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: TP3
     steps:
       - name: Get the code
         uses: actions/checkout@v7
