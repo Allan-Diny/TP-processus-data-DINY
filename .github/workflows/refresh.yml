@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: TP3
+        working-directory: TP4
     steps:
       - name: Get the code
         uses: actions/checkout@v7
