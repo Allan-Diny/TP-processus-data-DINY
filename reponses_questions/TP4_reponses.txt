@@ -63,3 +63,23 @@ run a été entraîné et évalué. On peut ainsi reproduire un résultat, compa
 Exercice D: 
 J'ai ajouté comme 5e famille de modèes, KNeighborsClassifier, avec deux jeux de paramètres (n_neighbors = 5 et n_neighbors = 15) Le KNN fait moins bien que les autres modèles : F1 = 0,738 avec 5 voisins et F1 = 0,435 avec 15 voisins, alors que le meilleur modèle atteint 0,871. 
 Avec 15 voisins, les jours de forte demande (environ 15 % des jours) sont rarement majoritaires parmi les voisins, donc le modèle les rate presque tous, même si son AUC reste correcte (0,962).
+
+
+Question 10 : 
+-silhouette mesure si chaque jour est plus proche des jours de son groupe que de ceux du groupe voisin. Elle doit être haute. Ici, la meilleure est 0,408 pour k = 2.
+-davies_bouldin compare la dispersion des groupes à la distance qui les sépare. Il doit être bas. Le meilleur est 0,937, aussi pour k = 2.
+-stability_ari mesure si on retrouve les mêmes groupes en relançant l'algorithme avec d'autres points de départ. Elle doit être proche de 1. Ici, elle va de 0,934 à 0,998, donc tous les k sont stables.
+-smallest_cluster_days est la taille du plus petit groupe. Elle doit être assez grande pour qu'un groupe représente un vrai type de journée. Ici, le plus petit fait 91 jours, donc aucun groupe n'est minuscule.
+
+
+
+Question 11:
+Une stabilité de 0,4 signifie qu'en relançant l'algorithme, les jours changent de groupe. Les groupes dépendent du hasard du point de départ, et non d'une vraie structure dans les données. Une bonne silhouette serait alors un coup de chance. 
+Quelqu'un qui refait le calcul obtiendrait d'autres groupes, donc d'autres conclusions : le résultat n'est pas reproductible et ne peut pas être présenté dans un rapport. Dans notre cas, tous les k ont une stabilité d'au moins 0,93, 
+donc ce problème ne se pose pas.
+
+
+Question 12:
+Non. Ici, tous les runs passent les filtres de stabilité et de taille minimale, et k = 2 gagne parce qu'il a la meilleure silhouette (0,408). Mais deux groupes, c'est sans doute une séparation très grossière, par exemple semaine contre week-end, 
+ou hiver contre été. k = 4 a un score un peu plus bas (0,322) mais reste stable (0,972), et il peut faire apparaître des types de journées plus utiles. Le score sert à écarter les mauvais choix, mais il ne dit pas quel découpage est le plus utile. 
+La décision finale revient à l'utilisateur métier, ici un opérateur du réseau électrique, avec le data scientist, en regardant si les groupes ont un sens.
