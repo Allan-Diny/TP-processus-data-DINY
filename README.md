@@ -1,12 +1,15 @@
 # energy-pipeline
 
+![tests](https://github.com/Allan-Diny/TP-processus-data-DINY/actions/workflows/tests.yml/badge.svg)
+
 Ce projet nettoie la consommation électrique de la région Provence-Alpes-Côte d'Azur et la météo de Marseille, puis les assemble dans une table horaire unique, prête pour l'analyse.
 
 # Participants
  - Allan DINY ( M2 SID )
 
 # Réponses aux questions 
-Les réponses aux questions se trouvent dans le fichier : [TP2_reponses.txt](TP2_reponses.txt). 
+Les réponses aux questions du TP4 se trouvent dans : [TP4_reponses.txt](reponses_questions/TP4_reponses.txt).
+
 
 # Données 
 Les deux fichiers sources sont dans **data/frozen/**.
@@ -62,6 +65,29 @@ Le pipeline peut être relancé sans risque autant de fois que nécessaire : il 
 
 # Tests
 `uv run pytest # Test automatique`
+
+# Automatisation
+
+Deux workflows GitHub Actions tournent automatiquement. Leurs fichiers sont dans `.github/workflows/`, à la racine du dépôt.
+
+| Workflow | Quand | Ce qu'il fait |
+|---|---|---|
+| `tests` (`tests.yml`) | À chaque push, sur toutes les branches, et à chaque pull request | Installe le projet avec `uv sync --locked`, puis lance `ruff check`, `ruff format --check` et `pytest` |
+| `refresh data` (`refresh.yml`) | Tous les jours à 05:17 UTC (06:17 à Paris en hiver, 07:17 en été), ou à la main avec le bouton **Run workflow** | Lance le pipeline sur les 10 derniers jours (`--source api --days 10`) et commite `data/processed/energy_hourly.parquet` s'il a changé |
+
+Les commits de mise à jour des données sont faits par `github-actions`, avec le message `Refresh data AAAA-MM-JJ`. S'il n'y a pas de nouvelles données, le workflow affiche `No new data.` et ne fait aucun commit.
+
+Les modifications du code passent par une branche et une pull request. Elles ne sont fusionnées dans `main` que si le workflow `tests` est vert.
+
+**Où voir les résultats :**
+- le badge en haut de ce README indique si les tests passent sur `main` ;
+- l'onglet **Actions** du dépôt liste toutes les exécutions, avec le journal de chaque étape ;
+- l'historique des commits montre les mises à jour des données faites par `github-actions` ;
+- en cas d'échec, par exemple une validation refusée ou une API indisponible, l'exécution passe au rouge, rien n'est enregistré et GitHub envoie un e-mail.
+
+Les clés d'API éventuelles ne sont jamais écrites dans le code : elles sont dans un fichier `.env` en local (ignoré par Git) et dans les secrets du dépôt sur GitHub.
+
+Après une exécution planifiée, lancer `git pull` avant de travailler, pour récupérer la table mise à jour.
 
 # Colonne de la sortie
 | Colonne | Signification | Unité |
