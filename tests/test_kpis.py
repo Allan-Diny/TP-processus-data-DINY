@@ -62,6 +62,9 @@ def test_thermosensitivity_uses_cold_days_only():
     assert thermosensitivity(daily) == pytest.approx(100.0)
 
 
+
+
+""" Test Exercice B"""
 def test_weekend_ratio():
     daily = pd.DataFrame(
         {
