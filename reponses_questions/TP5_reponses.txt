@@ -16,6 +16,14 @@ Sans le ttl, la table serait lue une seule fois puis gardée en mémoire tant qu
 Le contrôle de fraîcheur ne servirait plus à rien : le bandeau finirait par passer au rouge, puisqu'il calcule l'âge des données à partir de la table gardée en mémoire, alors que les données sur le disque sont à jour. Pour voir les nouvelles données, 
 il faudrait relancer l'application.
 
+
+
 Question 4 :
 Comme tous les calculs sont dans des fonctions de src/, on peut les tester avec pytest sans passer par Streamlit. L'application sert seulement à afficher les résultats. Et si un jour on remplace Streamlit par un autre outil, 
 par exemple une API avec FastAPI pour que d'autres programmes demandent des prédictions, on garde les mêmes fonctions, déjà testées, et on refait juste la partie affichage.
+
+
+
+Question 5:
+Le code vient de GitHub, avec le git clone. Les données viennent du fichier energy_hourly.parquet, qui est commité dans le dépôt et mis à jour chaque jour par le workflow. Les modèles viennent du dossier models/, que j'ai commité 
+après avoir lancé export_models. Enfin, les paquets sont installés par uv sync, qui les télécharge depuis PyPI avec les versions exactes indiquées dans uv.lock et crée un nouveau .venv.
