@@ -149,9 +149,32 @@ with tab_predict:
         )[features.CLASSIFIER_FEATURES]
         probability = classifier.predict_proba(row)[0, 1]
 
+        decision_threshold = st.slider(
+            "Decision threshold (probability above which the day is announced high-demand)",
+            min_value=0.05,
+            max_value=0.95,
+            value=0.5,
+            step=0.05,
+        )
+        st.caption(
+            "A lower threshold misses fewer high-demand days but raises more false alarms; "
+            "a higher threshold raises fewer false alarms but misses more high-demand days."
+        )
         with st.container(border=True):
             st.metric("Probability of a high-demand day", f"{probability:.0%}")
             st.progress(float(probability))
+            if probability >= decision_threshold:
+                st.write(
+                    f"**{day:%A %d %B %Y} is expected to be a high-demand day**: "
+                    f"the probability ({probability:.0%}) is above the threshold "
+                    f"({decision_threshold:.0%})."
+                )
+            else:
+                st.write(
+                    f"**{day:%A %d %B %Y} is expected to be an ordinary day**: "
+                    f"the probability ({probability:.0%}) is below the threshold "
+                    f"({decision_threshold:.0%})."
+                )
 
         st.subheader("Many days at once")
         st.write("Upload a CSV with these columns: " + ", ".join(features.CLASSIFIER_FEATURES))
