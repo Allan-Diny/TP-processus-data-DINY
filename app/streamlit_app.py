@@ -66,7 +66,7 @@ tab_kpis, tab_predict, tab_clusters, tab_monitoring = st.tabs(
 # ----------------------------------------------------------------------------- Indicators
 with tab_kpis:
     last = daily.iloc[-1]
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3, col4, col5 = st.columns(5)
     col1.metric(
         f"Peak on {last['date']}, at {last['peak_hour']}:00",
         f"{last['peak_mw']:,.0f} MW",
@@ -75,11 +75,16 @@ with tab_kpis:
     col2.metric("Energy that day", f"{last['energy_gwh']:.0f} GWh", border=True)
     col3.metric("Thermosensitivity", f"{kpis.thermosensitivity(daily):.0f} MW per °C", border=True)
     col4.metric("Regional renewable share", f"{daily['renewable_share'].mean():.0%}", border=True)
+    col5.metric("Weekend ratio", f"{kpis.weekend_ratio(daily):.2f}", border=True)
     st.caption(
         "Thermosensitivity: extra mean consumption for each degree lost below 15 °C. "
         "Renewable share: regional solar, wind and hydro production divided by regional "
         "consumption. It is not the share of renewable electricity consumed, because the "
         "region also imports and exports."
+    )
+    st.caption(
+        "Weekend ratio: mean consumption on Saturdays and Sundays divided by the mean "
+        "consumption on weekdays (no unit); below 1 when offices and industry close."
     )
 
     left, right = st.columns([3, 2])
