@@ -69,6 +69,35 @@ Le pipeline peut être relancé sans risque autant de fois que nécessaire : il 
 # Tests
 `uv run pytest # Test automatique`
 
+
+
+# Application
+
+Une application web Streamlit présente les résultats du projet dans 4 onglets :
+
+| Onglet | Contenu |
+|---|---|
+| Indicators | Les indicateurs clés (pic, énergie, thermosensibilité, part renouvelable, ratio week-end) et deux graphiques |
+| High-demand day | La probabilité qu'un jour soit de forte demande, avec un seuil de décision réglable, et des prédictions en lot à partir d'un CSV |
+| Types of day | Les deux types de journée trouvés par k-means (Winter day, Summer day) |
+| Monitoring | La fraîcheur et la complétude des données |
+
+Lancer l'application :
+```bash
+uv run streamlit run app/streamlit_app.py
+```
+Puis ouvrir http://localhost:8501 dans le navigateur. Avec conda : `streamlit run app/streamlit_app.py`.
+
+L'application lit uniquement des fichiers du dépôt : la table `data/processed/energy_hourly.parquet` et les modèles exportés dans `models/`. Elle fonctionne donc sur une copie propre du dépôt, sans `mlflow.db`.
+
+Après un nouvel entraînement, mettre à jour les modèles de l'application :
+```bash
+uv run python -m energy_pipeline.export_models
+```
+puis commiter le dossier `models/`.
+
+Après un refresh des données : `git pull`, puis relancer l'application.
+
 # Automatisation
 
 Deux workflows GitHub Actions tournent automatiquement. Leurs fichiers sont dans `.github/workflows/`, à la racine du dépôt.
