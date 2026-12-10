@@ -24,6 +24,7 @@ TEAL, AMBER = "#0E7C86", "#F2A33A"  # the two colours of the charts
 TABLE = ROOT / "data" / "processed" / "energy_hourly.parquet"
 MODELS = ROOT / "models"
 MONITORING = ROOT / "reports" / "monitoring.json"
+CLUSTER_NAMES = {0: "Winter day", 1: "Summer day"}
 
 st.set_page_config(page_title="Energy in PACA", page_icon=":material/bolt:", layout="wide")
 
@@ -207,6 +208,9 @@ with tab_clusters:
         profiles = features.daily_profiles(hourly)
         labels = pd.Series(clustering.predict(profiles), index=profiles.index, name="cluster")
 
+        def name_of(cluster: int) -> str:  # <-- ajouté
+            return CLUSTER_NAMES.get(cluster, f"Type {cluster}")
+
         st.write(
             f"{card['params']['n_clusters']} types of day, found by k-means on the shape of the "
             f"day (each hour divided by the day's mean). Silhouette "
@@ -218,7 +222,7 @@ with tab_clusters:
             st.subheader("Mean profile of each type")
             mean_profiles = profiles.groupby(labels).mean().T
             mean_profiles.index = range(24)
-            mean_profiles.columns = [f"Type {c}" for c in mean_profiles.columns]
+            mean_profiles.columns = [name_of(c) for c in mean_profiles.columns]
             st.line_chart(
                 mean_profiles, x_label="Hour of the day", y_label="Share of the daily mean"
             )
@@ -226,14 +230,14 @@ with tab_clusters:
             st.subheader("When each type occurs")
             months = pd.to_datetime(pd.Series(labels.index, index=labels.index)).dt.month
             st.bar_chart(
-                pd.crosstab(months, labels).rename(columns=lambda c: f"Type {c}"),
+                pd.crosstab(months, labels).rename(columns=name_of),
                 x_label="Month",
                 y_label="Number of days",
             )
 
         st.subheader("Which type was a given day?")
         chosen = st.selectbox("Day", options=list(labels.index)[::-1])
-        st.write(f"{chosen} was a day of **type {labels[chosen]}**.")
+        st.write(f"{chosen} was a **{name_of(labels[chosen]).lower()}**.")
 
 # ----------------------------------------------------------------------------- Monitoring
 with tab_monitoring:
