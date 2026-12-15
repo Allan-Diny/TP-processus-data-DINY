@@ -10,21 +10,21 @@ def hourly(start: str, hours: int) -> pd.DataFrame:
 
 
 def test_freshness_ok_when_recent():
-    table = hourly("2026-01-01", 24) 
+    table = hourly("2026-01-01", 24)
     result = freshness(table, now=datetime(2026, 1, 2, 11, 0, tzinfo=UTC))
     assert result["age_hours"] == 12.0
     assert result["ok"]
 
 
 def test_freshness_fails_when_nine_days_old():
-    table = hourly("2026-01-01", 24)  
+    table = hourly("2026-01-01", 24)
     result = freshness(table, now=datetime(2026, 1, 10, 23, 0, tzinfo=UTC))
     assert result["age_hours"] == 9 * 24
     assert not result["ok"]
 
 
 def test_completeness_reports_two_missing_days():
-    table = hourly("2026-01-01", 40 * 24)  
+    table = hourly("2026-01-01", 40 * 24)
     gap_start = pd.Timestamp("2026-02-05", tz="UTC")
     gap_end = gap_start + pd.Timedelta(days=2)
     table = table[(table["timestamp"] < gap_start) | (table["timestamp"] >= gap_end)]
