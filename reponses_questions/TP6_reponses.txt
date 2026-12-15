@@ -1,3 +1,5 @@
+Réponses aux questions du TP6
+
 Question 1. Dans split_reference_current, la période courante correspond aux 30 derniers jours de la table, et la référence aux mêmes jours un an plus tôt. Si on avait pris les 30 jours précédents comme référence, on aurait comparé chaque automne un mois plus froid à un mois plus chaud. Le rapport aurait alors signalé une dérive sur la température, la consommation et le solaire alors que les données sont correctes : on aurait juste mesuré le changement de saison. La même fausse alerte reviendrait au printemps dans l'autre sens. 
 Avec tout l'historique comme référence, le problème serait différent. La référence mélangerait toutes les saisons et aurait une distribution très large, alors que le mois courant se trouverait à un bout de cette distribution. On aurait donc une dérive presque tout le temps, surtout en été et en hiver, et un vrai changement passerait inaperçu dans toute cette variabilité. En plus, comme la référence s'allongerait chaque jour, les scores ne seraient plus comparables d'un jour à l'autre. Comparer avec la même période de l'année 
 d'avant permet donc d'enlever l'effet des saisons.
