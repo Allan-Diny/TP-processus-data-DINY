@@ -11,3 +11,8 @@ Je rendrais la dérive bloquante seulement si elle montrait clairement une erreu
 
 Question 4. Quand on enlève method=DRIFT_METHOD, Evidently choisit lui-même le test selon le nombre de lignes. Ici, on a environ 720 lignes, donc moins de 1 000, et il utilise le test de Kolmogorov-Smirnov à la place de Wasserstein. La page affiche alors une p-value avec un seuil de 0,05. Le problème, c'est que la ligne drifted = value > threshold a été écrite pour une distance, où une grande valeur veut dire dérive. Avec une p-value, c'est l'inverse : c'est une petite valeur qui indique une dérive. Le code donnerait donc le mauvais résultat. 
 Une colonne stable avec une p-value élevée serait marquée en dérive, et une colonne qui dérive beaucoup, avec une p-value proche de zéro, serait marquée stable. En plus, le test pourrait changer tout seul le jour où on dépasserait 1 000 lignes. C'est pour ça qu'il faut fixer la méthode explicitement.
+
+
+Question 5. Quand une étape échoue, GitHub saute normalement toutes les étapes suivantes. Sans if: always(), le jour où le contrôle échoue, la page monitoring.html ne serait pas sauvegardée, et ni la table ni monitoring.json ne seraient commités. On perdrait donc les informations qui expliquent le problème, justement le jour où on en a besoin.
+
+Question 6. Seule la personne qui a créé le workflow, ou qui a modifié sa planification en dernier, reçoit l'email. Les autres membres du groupe ne sont pas prévenus. Pour que tout le groupe soit au courant, j'ajouterais une étape if: failure() qui envoie un message sur le Discord ou le Slack du groupe, ou qui ouvre une issue GitHub en mentionnant tous les membres.
