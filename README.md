@@ -13,6 +13,7 @@ Les réponses aux questions de chaque TP se trouvent dans le dossier `reponses_q
 - TP3 : [TP3_reponses.txt](reponses_questions/TP3_reponses.txt)
 - TP4 : [TP4_reponses.txt](reponses_questions/TP4_reponses.txt)
 - TP5 : [TP5_reponses.txt](reponses_questions/TP5_reponses.txt)
+- TP6 : [TP6_reponses.txt](reponses_questions/TP6_reponses.txt)
 
 # Données 
 Les deux fichiers sources sont dans **data/frozen/**.
